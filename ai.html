@@ -767,7 +767,14 @@
                     const geminiAnswer = String(proxyData.answer || proxyData.text || '').trim();
                     if (geminiAnswer) return geminiAnswer;
                 }
-                return 'Gemini временно недоступен. Повторите запрос позже.';
+                let proxyError = '';
+                try {
+                    const proxyData = await proxyResponse.clone().json();
+                    proxyError = String(proxyData.details || proxyData.error || '').trim();
+                } catch (error) {}
+                return proxyError
+                    ? `Gemini недоступен: ${proxyError}`
+                    : 'Gemini временно недоступен. Повторите запрос позже.';
             } catch (error) {
                 return 'Не удалось подключиться к Gemini. Проверьте интернет-соединение и повторите запрос.';
             }
