@@ -844,7 +844,7 @@
                     targetChat.messages.push(reply);
                     if (activeChatId === sendingChatId) {
                         messages = targetChat.messages;
-                        renderMessage(reply);
+                        renderHistory();
                     }
                     localStorage.setItem(historyKey, JSON.stringify(chats));
                     renderChatList();
@@ -884,6 +884,8 @@
             messages = chat.messages;
             saveHistory();
             renderHistory();
+            sendButton.disabled = false;
+            typingElement.classList.remove('active');
             messageInput.focus();
         }
 
@@ -896,6 +898,8 @@
             if (!messages.length) messages = [createWelcomeMessage()];
             localStorage.setItem(activeChatKey, activeChatId);
             renderHistory();
+            sendButton.disabled = false;
+            typingElement.classList.remove('active');
         }
 
         function deleteChat(chatId) {
@@ -913,6 +917,8 @@
             messages = chats.find(chat => chat.id === activeChatId)?.messages || [createWelcomeMessage()];
             saveHistory();
             renderHistory();
+            sendButton.disabled = false;
+            typingElement.classList.remove('active');
         }
 
         document.getElementById('newChat').addEventListener('click', createNewChat);
