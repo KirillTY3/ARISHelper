@@ -761,15 +761,6 @@
         }
 
         async function createResponse(text) {
-            const value = normalizeSearchText(text);
-
-            if (value.includes('что ты умеешь') || value.includes('умеешь')) {
-                return 'Я отвечаю по загруженной базе данных и могу находить нужную информацию из всех разделов.';
-            }
-            if (value.includes('привет') || value.includes('здрав')) {
-                return 'Привет! Напишите ваш вопрос — я найду ответ в базе данных.';
-            }
-
             try {
                 const proxyResponse = await fetch(GEMINI_PROXY_URL, {
                     method: 'POST',
