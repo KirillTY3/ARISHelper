@@ -259,8 +259,11 @@
 
         .chat-main {
             min-width: 0;
+            height: 100%;
+            min-height: 0;
             display: grid;
             grid-template-rows: auto 1fr auto;
+            overflow: hidden;
         }
 
         .chat-header {
@@ -307,6 +310,8 @@
         }
 
         .messages {
+            width: 100%;
+            height: 100%;
             min-height: 0;
             overflow-y: auto;
             padding: 24px 22px;
@@ -397,7 +402,20 @@
         }
 
         .composer-area {
+            position: relative;
+            z-index: 5;
+            flex: 0 0 auto;
+            width: 100%;
             padding: 14px 22px 18px;
+            background: rgba(20, 25, 40, 0.96);
+        }
+
+        [data-theme="light"] .composer-area {
+            background: rgba(248, 250, 252, 0.96);
+        }
+
+        [data-theme="black"] .composer-area {
+            background: rgba(10, 10, 10, 0.96);
         }
 
         .composer {
@@ -727,34 +745,6 @@
             }
         }
 
-        function findDatabaseParts(query, limit = 8) {
-            if (!rulesDatabaseText) return [];
-
-            const queryTerms = normalizeSearchText(query)
-                .split(' ')
-                .filter(term => term.length >= 3);
-
-            const parts = rulesDatabaseText
-                .split(/\n\s*\n/)
-                .map(part => part.trim())
-                .filter(part => part.length > 12);
-
-            return parts.map(part => {
-                const normalizedPart = normalizeSearchText(part);
-                let score = 0;
-
-                queryTerms.forEach(term => {
-                    if (normalizedPart.includes(term)) score += term.length;
-                });
-
-                return { part, score };
-            })
-                .filter(item => item.score > 8)
-                .sort((a, b) => b.score - a.score)
-                .slice(0, limit)
-                .map(item => item.part);
-        }
-
         async function createResponse(text) {
             const value = normalizeSearchText(text);
 
@@ -763,11 +753,6 @@
             }
             if (value.includes('привет') || value.includes('здрав')) {
                 return 'Привет! Напишите ваш вопрос — я найду ответ в базе данных.';
-            }
-
-            const loaded = await loadRulesDatabase();
-            if (!loaded) {
-                return 'База данных не загрузилась. повторите попытку позже.';
             }
 
             try {
@@ -782,14 +767,10 @@
                     const geminiAnswer = String(proxyData.answer || proxyData.text || '').trim();
                     if (geminiAnswer) return geminiAnswer;
                 }
-            } catch (error) {}
-
-            const results = findDatabaseParts(text);
-            if (!results.length) {
-                return 'По вашему запросу подходящей информации в базе не найдено. Уточните вопрос.';
+                return 'Gemini временно недоступен. Повторите запрос позже.';
+            } catch (error) {
+                return 'Не удалось подключиться к Gemini. Проверьте интернет-соединение и повторите запрос.';
             }
-
-            return results.join('\n\n');
         }
 
         async function sendMessage(text) {
