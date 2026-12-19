@@ -667,6 +667,12 @@
             renderChatList();
         }
 
+        function syncCurrentChat() {
+            const activeChat = chats.find(chat => chat.id === activeChatId);
+            if (activeChat) activeChat.messages = messages;
+            localStorage.setItem(historyKey, JSON.stringify(chats));
+        }
+
         function renderChatList() {
             chatListElement.innerHTML = chats.map(chat => `
                 <div class="chat-list-item ${chat.id === activeChatId ? 'active' : ''}" data-chat-id="${chat.id}">
@@ -873,7 +879,7 @@
         });
 
         function createNewChat() {
-            saveHistory();
+            syncCurrentChat();
             const chat = {
                 id: 'chat-' + Date.now(),
                 title: 'Новый чат',
@@ -892,7 +898,7 @@
         function openChat(chatId) {
             const chat = chats.find(item => item.id === chatId);
             if (!chat) return;
-            saveHistory();
+            syncCurrentChat();
             activeChatId = chatId;
             messages = chat.messages;
             if (!messages.length) messages = [createWelcomeMessage()];
@@ -932,6 +938,11 @@
             if (deleteButton) {
                 deleteChat(deleteButton.dataset.deleteChat);
             }
+        });
+
+        window.addEventListener('beforeunload', syncCurrentChat);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') syncCurrentChat();
         });
 
         loadRulesDatabase().then(loaded => {
