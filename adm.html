@@ -10,7 +10,7 @@
         :root { 
             --primary: #6366f1; 
             --primary-hover: #4f46e5;
-            --primary-glow: rgba(99, 102, 241, 0.6); 
+            --primary-glow: transparent;
             --bg-grad-1: #0f172a; 
             --bg-grad-2: #312e81; 
             --bg-grad-3: #172554;
@@ -27,13 +27,13 @@
         }
 
         [data-theme="light"] { 
-            --bg-grad-1: #f1f5f9; --bg-grad-2: #e2e8f0; --bg-grad-3: #cbd5e1;
-            --card-bg: rgba(255, 255, 255, 0.7); 
+            --bg-grad-1: #dbeafe; --bg-grad-2: #f8fafc; --bg-grad-3: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.86); 
             --card-hover: #ffffff;
-            --card-border: rgba(0, 0, 0, 0.05);
-            --card-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 10px 30px -10px rgba(0,0,0,0.1);
+            --card-border: rgba(99, 102, 241, 0.12);
+            --card-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 14px 34px -18px rgba(71,85,105,0.28);
             --text-main: #0f172a; --text-muted: #64748b; 
-            --primary-glow: rgba(99, 102, 241, 0.25); 
+            --primary-glow: transparent;
             --warning: #d97706;
             --warning-bg: rgba(217, 119, 6, 0.1);
         }
@@ -295,13 +295,6 @@
             } catch(e) {}
         }
 
-        const isGlow = localStorage.getItem('showGlow') !== 'false';
-        if (!isGlow) {
-            document.body.style.setProperty('--primary-glow', 'transparent');
-        } else {
-            // Установка пустого значения удаляет инлайн-свойство, даже если оно было с !important
-            document.body.style.setProperty('--primary-glow', '');
-        }
 
         // --- АВТОМАТИЧЕСКИЙ ВЫБРОС (Real-time Check) ---
         setInterval(() => {
