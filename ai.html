@@ -54,7 +54,7 @@
             flex-direction: column;
             align-items: center;
             width: 100%;
-            max-width: 1240px;
+            max-width: 1360px;
             margin: 20px auto 0;
         }
 
@@ -79,15 +79,9 @@
             -webkit-text-fill-color: transparent;
         }
 
-        [data-theme="light"] .title {
-            background: linear-gradient(90deg, #475569, #0f172a);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
         .chat-shell {
             width: 100%;
-            height: min(720px, calc(100vh - 180px));
+            height: min(820px, calc(100vh - 140px));
             min-height: 470px;
             margin-top: 24px;
             display: grid;
@@ -115,7 +109,7 @@
             gap: 16px;
             padding: 18px;
             border-right: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(0, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(0,0,0,0.12));
         }
 
         .back-btn,
@@ -136,6 +130,9 @@
         .back-btn {
             width: 100%;
             text-align: left;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.035);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
         }
 
         .back-btn:hover,
@@ -178,7 +175,8 @@
 
         .chat-list-item.active {
             border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.14);
+            background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(99,102,241,0.08));
+            box-shadow: 0 8px 18px -14px var(--primary-glow);
         }
 
         .chat-title {
@@ -211,6 +209,77 @@
         .delete-chat:hover {
             color: #f87171;
             background: rgba(248, 113, 113, 0.1);
+        }
+
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(12px);
+        }
+
+        .confirm-overlay.open {
+            display: flex;
+        }
+
+        .confirm-modal {
+            width: 420px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 22px;
+            padding: 24px;
+            background: rgba(20,25,40,0.96);
+            box-shadow: 0 24px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+            text-align: center;
+        }
+
+        [data-theme="light"] .confirm-modal {
+            background: rgba(248,250,252,0.98);
+            border-color: rgba(15,23,42,0.12);
+        }
+
+        [data-theme="black"] .confirm-modal {
+            background: rgba(10,10,10,0.98);
+        }
+
+        .confirm-modal h2 {
+            margin: 0 0 8px;
+            font-size: 1.08rem;
+        }
+
+        .confirm-modal p {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        .confirm-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .confirm-btn {
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.05);
+            color: var(--text-main);
+            font-family: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .confirm-btn.danger {
+            border-color: transparent;
+            color: #fff;
+            background: linear-gradient(135deg, #f87171, #dc2626);
         }
 
         .chat-status {
@@ -558,6 +627,17 @@
         })();
     </script>
 
+    <div class="confirm-overlay" id="deleteConfirm" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+        <div class="confirm-modal">
+            <h2 id="deleteConfirmTitle">Удалить чат?</h2>
+            <p>История этого чата будет удалена без возможности восстановления.</p>
+            <div class="confirm-actions">
+                <button class="confirm-btn" id="cancelDelete" type="button">Отмена</button>
+                <button class="confirm-btn danger" id="confirmDelete" type="button">Удалить</button>
+            </div>
+        </div>
+    </div>
+
     <main class="page">
         <div class="logo">ARIS assistant</div>
         <h1 class="title">ИИ Помощник</h1>
@@ -613,6 +693,10 @@
         const chatListElement = document.getElementById('chatList');
         const historyKey = 'arisAiChats';
         const activeChatKey = 'arisActiveAiChat';
+        const deleteConfirm = document.getElementById('deleteConfirm');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        let pendingDeleteChatId = null;
         const rulesDatabaseUrl = './AI.txt';
         const GEMINI_PROXY_URL = 'https://old-union-ffbe.gametpclear.workers.dev/';
         let rulesDatabaseText = '';
@@ -930,7 +1014,28 @@
             }
             const deleteButton = event.target.closest('[data-delete-chat]');
             if (deleteButton) {
-                deleteChat(deleteButton.dataset.deleteChat);
+                pendingDeleteChatId = deleteButton.dataset.deleteChat;
+                deleteConfirm.classList.add('open');
+                confirmDelete.focus();
+            }
+        });
+
+        function closeDeleteConfirm() {
+            pendingDeleteChatId = null;
+            deleteConfirm.classList.remove('open');
+        }
+
+        cancelDelete.addEventListener('click', closeDeleteConfirm);
+        confirmDelete.addEventListener('click', () => {
+            if (pendingDeleteChatId) deleteChat(pendingDeleteChatId);
+            closeDeleteConfirm();
+        });
+        deleteConfirm.addEventListener('click', event => {
+            if (event.target === deleteConfirm) closeDeleteConfirm();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && deleteConfirm.classList.contains('open')) {
+                closeDeleteConfirm();
             }
         });
 
