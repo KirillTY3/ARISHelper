@@ -262,7 +262,7 @@
             <p id="render-login-sub" style="color:var(--text-muted); margin-top:8px; font-size: 0.9rem;">Введите ключ доступа</p>
             <input type="text" id="access-key" class="key-input" placeholder="Введите ключ..." autocomplete="off">
             <button id="render-login-btn" class="login-btn" onclick="checkKey()">ВОЙТИ</button>
-            <div id="render-login-notice" style="margin-top: 15px; font-size: 0.9rem; color: var(--success); font-weight: 700; display: none; padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.2); width: 100%; box-sizing: border-box; text-shadow: rgba(16, 185, 129, 0.4) 0px 0px 10px;">Free key: msdmka до 25.06</div>
+            <div id="render-login-notice" style="margin-top: 15px; font-size: 0.9rem; color: var(--success); font-weight: 700; display: block; padding: 12px; background: rgba(16, 185, 129, 0.1); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.2); width: 100%; box-sizing: border-box; text-shadow: rgba(16, 185, 129, 0.4) 0px 0px 10px;">Ловите ключ Free45 доступа на 45 дней</div>
             <p id="error-message" style="color: var(--danger); margin-top: 15px; display: none; font-weight: 700; background: var(--danger-bg); padding: 10px; border-radius: 10px;">Неверный ключ доступа!</p>
         </div>
     </div>
@@ -285,8 +285,8 @@
             <div class="timer-wrapper">
                 <div class="timer-box"><span class="t-val" id="t-d">36</span><span class="t-label">DAYS</span></div>
                 <div class="timer-box"><span class="t-val" id="t-h">11</span><span class="t-label">HOURS</span></div>
-                <div class="timer-box"><span class="t-val" id="t-m">26</span><span class="t-label">MINS</span></div>
-                <div class="timer-box"><span class="t-val" id="t-s">25</span><span class="t-label">SECS</span></div>
+                <div class="timer-box"><span class="t-val" id="t-m">23</span><span class="t-label">MINS</span></div>
+                <div class="timer-box"><span class="t-val" id="t-s">26</span><span class="t-label">SECS</span></div>
             </div>
         </div></div><div id="block-footer"><div id="render-footer" style="text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 50px; opacity: 0.5;">© 2026 ARIS Project</div></div></div>
 
@@ -415,6 +415,20 @@
             <input type="number" class="cms-input k-mins" value="0" style="margin:0; text-align:center;" placeholder="Мин">
         </div>
         <button class="btn-del" onclick="this.parentElement.remove()" style="height:48px; width:48px; padding:0; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div><div class="cms-group-row key-row" style="margin-bottom: 10px;">
+        <div class="cms-group-col" style="flex: 2;">
+            <input type="text" class="cms-input k-hash" value="a3e9e87ea5e0d9eab621d717df88eebb25e1df441bdab82fc65d98679e3c814c" style="margin:0; font-family:monospace; font-size:0.75rem; color:#a855f7;" placeholder="SHA-256" readonly="">
+        </div>
+        <div class="cms-group-col" style="flex: 0 0 70px;">
+            <input type="number" class="cms-input k-days" value="30" style="margin:0; text-align:center;" placeholder="Дни">
+        </div>
+        <div class="cms-group-col" style="flex: 0 0 70px;">
+            <input type="number" class="cms-input k-hours" value="0" style="margin:0; text-align:center;" placeholder="Часы">
+        </div>
+        <div class="cms-group-col" style="flex: 0 0 70px;">
+            <input type="number" class="cms-input k-mins" value="0" style="margin:0; text-align:center;" placeholder="Мин">
+        </div>
+        <button class="btn-del" onclick="this.parentElement.remove()" style="height:48px; width:48px; padding:0; display:flex; align-items:center; justify-content:center;">✕</button>
     </div></div>
                             <button class="btn-add" onclick="createNewKey()" style="margin-top:10px; background: rgba(168, 85, 247, 0.1); border-color: #a855f7; color: #a855f7;">➕ СОЗДАТЬ НОВЫЙ КЛЮЧ</button>
                             
@@ -507,8 +521,8 @@
             <option value="success">✅</option>
             <option value="error">❌</option>
         </select>
-        <input type="text" class="cms-input alert-title-input" value="" placeholder="Заголовок" style="flex: 1; margin: 0;">
-        <input type="text" class="cms-input alert-msg-input" value="" placeholder="Сообщение" style="flex: 2; margin: 0;">
+        <input type="text" class="cms-input alert-title-input" value="Прекращение поддержки" placeholder="Заголовок" style="flex: 1; margin: 0;">
+        <input type="text" class="cms-input alert-msg-input" value="Поддержка этого сайта для Arizona RP полностью прекращается. Ресурс продолжит работу до определенного актуальности, после чего будет окончательно приостановлен" placeholder="Сообщение" style="flex: 2; margin: 0;">
         <button class="btn-del" onclick="this.parentElement.remove()">✕</button>
     </div></div>
                             <button class="btn-add" onclick="addAlertType()" style="margin-top: 10px;">➕ Добавить тип уведомления</button>
@@ -634,6 +648,12 @@ let siteDB = {
                 "days": 60,
                 "hours": 0,
                 "mins": 0
+            },
+            {
+                "hash": "a3e9e87ea5e0d9eab621d717df88eebb25e1df441bdab82fc65d98679e3c814c",
+                "days": 45,
+                "hours": 0,
+                "mins": 0
             }
         ],
         "showAlert": true,
@@ -681,8 +701,8 @@ let siteDB = {
             "block-timer",
             "block-footer"
         ],
-        "showLoginNotice": false,
-        "loginNoticeText": "",
+        "showLoginNotice": true,
+        "loginNoticeText": "Ловите ключ Free45 доступа на 45 дней",
         "showVisitAlerts": true,
         "visitAlerts": [
             {
